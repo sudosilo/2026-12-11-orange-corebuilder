@@ -27,6 +27,7 @@ for (const j of jobs) if (!j.agent) j.agent = j.stage === 'done' ? 'complete' : 
 
 // ---------- the loops, one per agent ----------
 const busy = {};
+global.__busy = busy;
 async function tickAgent(name) {
   if (busy[name]) return;
   busy[name] = true;
