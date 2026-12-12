@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T19:14:34.897Z",
+  "updatedAt": "2026-12-12T19:16:52.886Z",
   "boot": {
     "startedAt": "2026-12-12T19:14:33.916Z",
     "checks": {
@@ -13,5 +13,16 @@
       "anthropic": "empty reply"
     }
   },
-  "jobs": []
+  "jobs": [
+    {
+      "id": "992ef1cc",
+      "agent": "core",
+      "stage": "queued",
+      "name": null,
+      "idea": "A simulation video game about running a robot driven drop shipping warehouse with 20,000 different items and zero humans. Humanoid robots are allowed.",
+      "error": null,
+      "audit": null,
+      "log": []
+    }
+  ]
 }
