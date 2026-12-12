@@ -10,6 +10,7 @@ const AGENTS = {
 };
 const { MODEL } = require('./lib/claude');
 const { announce } = require('./lib/notify');
+const status = require('./lib/status');
 
 const PORT = process.env.PORT || 8080;
 const PIN = process.env.ACCESS_PIN || '';
@@ -46,8 +47,9 @@ async function tickAgent(name) {
     busy[name] = false;
   }
 }
-const tick = () => Object.keys(AGENTS).forEach(tickAgent);
+const tick = () => { Object.keys(AGENTS).forEach(tickAgent); status.write(jobs); };
 setInterval(tick, TICK_MS);
+status.bootCheck().then(() => status.write(jobs)).catch((e) => console.log('boot check failed', e.message));
 
 // ---------- http ----------
 function send(res, code, body, type = 'application/json') {
