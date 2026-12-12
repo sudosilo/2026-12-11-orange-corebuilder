@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T20:22:29.514Z",
+  "updatedAt": "2026-12-12T20:24:44.500Z",
   "boot": {
     "startedAt": "2026-12-12T20:01:59.333Z",
     "checks": {
@@ -16,8 +16,8 @@
   "jobs": [
     {
       "id": "992ef1cc",
-      "agent": "core",
-      "stage": "pushing",
+      "agent": "scores",
+      "stage": "queued",
       "name": "2026-12-12-orange-roboshipper",
       "url": "sudosilo.github.io/2026-12-12-orange-roboshipper",
       "idea": "A simulation video game about running a robot driven drop shipping warehouse with 20,000 different items and zero humans. Humanoid robots are allowed.",
@@ -31,7 +31,10 @@
         "20:02:02 core: host pages",
         "20:02:14 core: generating core",
         "20:20:26 core: audit 29/30, repair pass 1",
-        "20:22:22 core: final audit 30/30"
+        "20:22:22 core: final audit 30/30",
+        "20:24:33 core: pushed index.html and handoff",
+        "20:24:34 core: github pages enabled",
+        "20:24:34 core: core done, handing to scores agent"
       ]
     }
   ]
