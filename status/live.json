@@ -1,0 +1,17 @@
+{
+  "updatedAt": "2026-12-12T19:14:34.897Z",
+  "boot": {
+    "startedAt": "2026-12-12T19:14:33.916Z",
+    "checks": {
+      "anthropicKeySet": true,
+      "githubTokenSet": true,
+      "pinSet": true,
+      "ntfyTopicSet": true,
+      "publicDomain": "corebuilder-production.up.railway.app",
+      "model": "claude-sonnet-5-5",
+      "github": "ok as sudosilo",
+      "anthropic": "empty reply"
+    }
+  },
+  "jobs": []
+}
