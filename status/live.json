@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T19:17:52.888Z",
+  "updatedAt": "2026-12-12T19:21:19.069Z",
   "boot": {
     "startedAt": "2026-12-12T19:14:33.916Z",
     "checks": {
@@ -17,17 +17,18 @@
     {
       "id": "992ef1cc",
       "agent": "core",
-      "stage": "building",
+      "stage": "failed",
       "name": "2026-12-12-orange-roboshipper",
       "url": "sudosilo.github.io/2026-12-12-orange-roboshipper",
       "idea": "A simulation video game about running a robot driven drop shipping warehouse with 20,000 different items and zero humans. Humanoid robots are allowed.",
-      "error": null,
+      "error": "model returned no html_file block",
       "audit": null,
       "log": [
         "19:16:53 core: name picked 2026-12-12-orange-roboshipper",
         "19:16:53 core: host pages",
         "19:17:01 core: repo created by agent",
-        "19:17:04 core: generating core"
+        "19:17:04 core: generating core",
+        "19:21:16 core: failed: model returned no html_file block"
       ]
     }
   ]
