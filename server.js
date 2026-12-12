@@ -9,6 +9,7 @@ const AGENTS = {
   design: require('./lib/agents/design')
 };
 const { MODEL } = require('./lib/claude');
+const { announce } = require('./lib/notify');
 
 const PORT = process.env.PORT || 8080;
 const PIN = process.env.ACCESS_PIN || '';
@@ -38,6 +39,8 @@ async function tickAgent(name) {
         job.error = String(e.message || e);
         log('failed: ' + job.error);
       }
+      await announce(job);
+      save();
     }
   } finally {
     busy[name] = false;
