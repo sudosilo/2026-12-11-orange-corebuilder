@@ -1,9 +1,13 @@
-// Core Builder agent server. Runs its own loop: picks up queued game ideas and drives each through the pipeline.
+// Game assembly line server. Three agents, each with its own loop: Core Builder, Scores Agent, Design Agent.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { step } = require('./lib/builder');
+const AGENTS = {
+  core: require('./lib/agents/core'),
+  scores: require('./lib/agents/scores'),
+  design: require('./lib/agents/design')
+};
 const { MODEL } = require('./lib/claude');
 
 const PORT = process.env.PORT || 8080;
@@ -17,16 +21,18 @@ let jobs = [];
 try { jobs = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { jobs = []; }
 const save = () => fs.writeFileSync(FILE, JSON.stringify(jobs, null, 2));
 
-// ---------- the loop ----------
-let busy = false;
-async function tick() {
-  if (busy) return;
-  busy = true;
+for (const j of jobs) if (!j.agent) j.agent = j.stage === 'done' ? 'complete' : 'core';
+
+// ---------- the loops, one per agent ----------
+const busy = {};
+async function tickAgent(name) {
+  if (busy[name]) return;
+  busy[name] = true;
   try {
-    for (const job of jobs.filter((j) => !['done', 'failed'].includes(j.stage))) {
-      const log = (msg) => { job.log.push(new Date().toISOString().slice(11, 19) + ' ' + msg); save(); };
+    for (const job of jobs.filter((j) => j.agent === name && j.stage !== 'failed')) {
+      const log = (msg) => { job.log.push(new Date().toISOString().slice(11, 19) + ' ' + name + ': ' + msg); save(); };
       try {
-        await step(job, save, log);
+        await AGENTS[name].step(job, save, log);
       } catch (e) {
         job.stage = 'failed';
         job.error = String(e.message || e);
@@ -34,9 +40,10 @@ async function tick() {
       }
     }
   } finally {
-    busy = false;
+    busy[name] = false;
   }
 }
+const tick = () => Object.keys(AGENTS).forEach(tickAgent);
 setInterval(tick, TICK_MS);
 
 // ---------- http ----------
@@ -74,7 +81,11 @@ http.createServer(async (req, res) => {
     const idea = String(b.idea || '').trim();
     const repo = String(b.repo || '').trim();
     if (!idea && !repo) return send(res, 400, { error: 'idea or existing repo required' });
+    const startAt = AGENTS[b.startAt] ? b.startAt : 'core';
+    if (startAt !== 'core' && !repo) return send(res, 400, { error: 'scores or design start needs an existing repo' });
     const job = {
+      agent: startAt,
+      stopAfter: ['core', 'scores'].includes(b.stopAfter) ? b.stopAfter : null,
       id: crypto.randomUUID().slice(0, 8),
       idea: idea || '(existing repo, interrogate and complete the core)',
       existing: !!repo,
@@ -95,8 +106,10 @@ http.createServer(async (req, res) => {
     if (PIN && b.pin !== PIN) return send(res, 401, { error: 'bad pin' });
     const job = jobs.find((j) => j.id === b.id);
     if (!job) return send(res, 404, { error: 'no job' });
-    job.stage = job.html ? 'pushing' : job.name && job.host ? 'waiting_repo' : 'queued';
-    if (job.stage === 'waiting_repo') job.waitSince = Date.now();
+    if (job.html) job.stage = 'pushing';
+    else if (job.agent === 'core' && job.name && job.host && !job.existing) { job.stage = 'waiting_repo'; job.waitSince = Date.now(); }
+    else if (job.agent === 'core' && job.existing && job.host) job.stage = 'building';
+    else job.stage = 'queued';
     delete job.error;
     job.log.push('retry requested');
     save();
@@ -105,4 +118,4 @@ http.createServer(async (req, res) => {
   }
 
   send(res, 404, { error: 'not found' });
-}).listen(PORT, () => console.log('core-builder listening on ' + PORT));
+}).listen(PORT, () => console.log('assembly line listening on ' + PORT));
