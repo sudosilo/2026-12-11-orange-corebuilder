@@ -49,7 +49,15 @@ async function tickAgent(name) {
 }
 const tick = () => { Object.keys(AGENTS).forEach(tickAgent); status.write(jobs); };
 setInterval(tick, TICK_MS);
-status.bootCheck().then(() => status.write(jobs)).catch((e) => console.log('boot check failed', e.message));
+(async () => {
+  if (!jobs.length) {
+    const back = await status.resume();
+    if (back.length) { jobs.push(...back); save(); }
+  }
+  await status.bootCheck().catch((e) => console.log('boot check failed', e.message));
+  status.write(jobs);
+  tick();
+})();
 
 // ---------- http ----------
 function send(res, code, body, type = 'application/json') {
