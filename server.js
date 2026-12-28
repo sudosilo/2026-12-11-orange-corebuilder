@@ -26,6 +26,10 @@ const save = () => fs.writeFileSync(FILE, JSON.stringify(jobs, null, 2));
 
 for (const j of jobs) if (!j.agent) j.agent = j.stage === 'done' ? 'complete' : 'core';
 
+// Stop everything: env AGENTS_PAUSED=true, or the Stop everything button (saved in data/paused).
+const PAUSE_FILE = path.join(DATA, 'paused');
+const paused = () => process.env.AGENTS_PAUSED === 'true' || fs.existsSync(PAUSE_FILE);
+
 // ---------- the loops, one per agent ----------
 const busy = {};
 global.__busy = busy;
